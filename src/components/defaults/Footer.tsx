@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FacebookIcon, InstagramIcon, TikTokIcon, XIcon } from "../icons";
 import { useSiteContent } from "../../context/SiteContentContext";
+import { companyProfileHref } from "../../data/companyProfile";
 
 const fallbackFooterGroups = [
   {
@@ -47,6 +48,10 @@ const Footer = () => {
         items: group.links || [],
       }))
     : fallbackFooterGroups;
+  const profileGroup =
+    footerGroups.find((group) => group.items.some((item) => item.href === "/about")) ??
+    footerGroups.find((group) => group.title === "Explore") ??
+    footerGroups[0];
   const logo = settings?.logo?.url || "/logo.svg";
   const socialHref = (label: string) =>
     settings?.socialLinks?.find((item) => item.label.toLowerCase() === label.toLowerCase())?.href || "#";
@@ -63,6 +68,14 @@ const Footer = () => {
 
         {footerGroups.map((group) => {
           const isOpen = openGroup === group.id;
+          const items = [...group.items];
+          if (group === profileGroup && !items.some((item) => item.href === companyProfileHref)) {
+            const aboutIndex = items.findIndex((item) => item.href === "/about");
+            items.splice(aboutIndex < 0 ? items.length : aboutIndex + 1, 0, {
+              label: "Company Profile (PDF)",
+              href: companyProfileHref,
+            });
+          }
           return (
             <div key={group.id} className="border-b border-[#B388BE66] lg:border-0">
               <button
@@ -83,14 +96,14 @@ const Footer = () => {
                 <div className="overflow-hidden">
                   <h2 className="lexend hidden font-semibold text-purple-20 lg:block">{group.title}</h2>
                   <ul className="space-y-3 pb-5 lg:mt-4 lg:space-y-4 lg:pb-0">
-                    {group.items.map((item) => (
+                    {items.map((item) => (
                       <li key={item.label}>
-                        {item.href.startsWith("/") ? (
+                        {item.href.startsWith("/") && item.href !== companyProfileHref ? (
                           <Link to={item.href} className={`text-[14px] leading-6 transition-colors hover:text-purple-20 lg:text-[16px] ${item.accent ? "font-semibold text-purple-20 underline underline-offset-4" : "text-[#282828]"}`}>
                             {item.label}
                           </Link>
                         ) : (
-                          <a href={item.href} className={`text-[14px] leading-6 transition-colors hover:text-purple-20 lg:text-[16px] ${item.accent ? "font-semibold text-purple-20 underline underline-offset-4" : "text-[#282828]"}`}>
+                          <a href={item.href} download={item.href === companyProfileHref} className={`text-[14px] leading-6 transition-colors hover:text-purple-20 lg:text-[16px] ${item.accent ? "font-semibold text-purple-20 underline underline-offset-4" : "text-[#282828]"}`}>
                             {item.label}
                           </a>
                         )}

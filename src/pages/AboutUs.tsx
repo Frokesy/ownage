@@ -10,6 +10,7 @@ import { findCmsSection, useCmsPage } from "../context/SiteContentContext";
 import ImageReveal from "../components/defaults/ImageReveal";
 import MotionIn from "../components/defaults/MotionIn";
 import { motion, useReducedMotion } from "framer-motion";
+import { companyProfileHref } from "../data/companyProfile";
 
 const AboutUs = () => {
   const prefersReducedMotion = useReducedMotion();
@@ -146,6 +147,13 @@ const AboutUs = () => {
                 {intro?.body?.[2] || "From our humble beginnings to the growing communities we've built today, our journey is driven by a simple belief: everyone deserves a place they are proud to call their own."}
               </p>
             </MotionIn>
+            <a
+              href={companyProfileHref}
+              download
+              className="inline-block font-semibold text-purple-20 underline underline-offset-4"
+            >
+              Download company profile (PDF)
+            </a>
           </div>
         </section>
 
