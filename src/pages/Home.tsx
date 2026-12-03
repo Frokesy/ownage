@@ -4,7 +4,6 @@ import Blog from "../components/home/Blog";
 import Cta from "../components/home/Cta";
 import Experts from "../components/home/Experts";
 import Services from "../components/home/Services";
-import Testimonials from "../components/home/Testimonials";
 import TheWhy from "../components/home/TheWhy";
 import WhoWeAre from "../components/home/WhoWeAre";
 
@@ -15,7 +14,6 @@ const Home = () => (
     <Services />
     <TheWhy />
     <Experts />
-    <Testimonials />
     <Blog />
     <Cta />
     <Footer />

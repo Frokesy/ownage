@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import TopNav from "./TopNav";
-import { HeroImgAttachmentOne, HeroImgAttachmentTwo } from "../icons";
 import { useCmsPage } from "../../context/SiteContentContext";
+import { taglineParts } from "../../data/companyProfile";
 import ImageReveal from "./ImageReveal";
 import MotionIn from "./MotionIn";
 
 const Hero = () => {
   const hero = useCmsPage("home")?.hero;
   const heroImages = hero?.images || [];
+  const showBrandTagline = !hero?.title || hero.title === taglineParts.join(" ");
   return (
     <div className="theme-static-light bg-cover bg-center min-h-screen lg:pb-20 pb-10" style={{ backgroundImage: `url(${hero?.image?.url || "/hero.svg"})` }}>
       <MotionIn effect="down" className="flex justify-center items-center pt-6">
@@ -17,7 +18,13 @@ const Hero = () => {
       <div className="flex w-full max-w-[684px] flex-col items-center justify-center px-4 text-center mx-auto lg:mt-20 mt-10">
         <MotionIn effect="zoom">
           <h2 className="text-[38px] lg:px-auto px-4 lexend font-semibold leading-[1.12] sm:text-[38px] lg:text-[60px]">
-            {hero?.title || <>Ready to <span className="text-purple-20 kaushan">Own Your</span>{" "}First Piece of <span className="text-orange-20 kaushan">Land?</span></>}
+            {showBrandTagline ? (
+              <>
+                {taglineParts[0]}{" "}
+                <span className="text-purple-20 kaushan">{taglineParts[1]}</span>{" "}
+                <span className="text-orange-20 kaushan">{taglineParts[2]}</span>
+              </>
+            ) : hero?.title}
           </h2>
         </MotionIn>
         <MotionIn effect="up" delay={0.12}>
@@ -25,13 +32,9 @@ const Hero = () => {
             {hero?.subtitle || "Find the right land, secure your ownership, and take the first step toward building something that lasts."}
           </p>
         </MotionIn>
-        <MotionIn effect="down" delay={0.2} className="flex items-center space-x-3 mt-4">
-          <img src="/people.png" alt="people" />
-          <p className="lg:text-[14px] text-[12px] font-semibold">
-            200+ people and maybe you
-          </p>
+        <MotionIn effect="down" delay={0.2} className="mt-4">
+          <img src="/people.png" alt="" width={136} height={36} />
         </MotionIn>
-
         <MotionIn effect="up" delay={0.28} className="flex lg:flex-row flex-col lg:space-x-3 lg:space-y-0 space-y-4 mt-4">
           <Link to={hero?.primaryHref || "/project"} className="micro-button bg-orange-20 py-2 px-6 rounded-full text-[14px] font-semibold hover:bg-orange-20/90">
             {hero?.primaryLabel || "Explore Our Listing"} {"->"}

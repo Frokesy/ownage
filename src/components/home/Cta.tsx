@@ -19,7 +19,7 @@ const Cta = () => {
             <p>{section?.subtitle || "Join more than 200+ happy customers"}</p>
           </MotionIn>
           <ImageReveal direction="right">
-            <img src={section?.image?.url || "/people.png"} alt={section?.image?.alt || "Happy Ownage customers"} />
+            <img src={section?.image?.url || "/people.png"} alt={section?.image?.alt || "People together"} />
           </ImageReveal>
         </div>
         <div className="flex w-full flex-col items-center gap-4 lg:w-[60%] lg:flex-row lg:gap-10">

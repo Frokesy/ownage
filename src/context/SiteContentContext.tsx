@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { fetchSiteContent, isSanityConfigured } from "../lib/sanity";
 import type { CmsPage, CmsSection, SiteSettings } from "../lib/sanity";
 
+import { profilePages, profileSettings } from "../data/companyProfile";
+
 type SiteContentValue = {
   pages: Record<string, CmsPage>;
   settings?: SiteSettings;
@@ -54,7 +56,23 @@ export const SiteContentProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  const value = useMemo(() => ({ pages, settings, isLoading }), [pages, settings, isLoading]);
+  const value = useMemo(() => {
+    const mergedPages = { ...pages };
+    for (const profile of profilePages) {
+      const cmsPage = pages[profile.pageKey];
+      const sections = new Map(cmsPage?.sections?.map((section) => [section.key, section]));
+      for (const section of profile.sections ?? []) {
+        sections.set(section.key, { ...sections.get(section.key), ...section });
+      }
+      mergedPages[profile.pageKey] = {
+        ...cmsPage,
+        ...profile,
+        hero: { ...cmsPage?.hero, ...profile.hero },
+        sections: [...sections.values()],
+      };
+    }
+    return { pages: mergedPages, settings: { ...settings, ...profileSettings }, isLoading };
+  }, [pages, settings, isLoading]);
   return <SiteContentContext.Provider value={value}>{children}</SiteContentContext.Provider>;
 };
 

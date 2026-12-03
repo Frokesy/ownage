@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FacebookIcon, InstagramIcon, TikTokIcon, XIcon } from "../icons";
 import { useSiteContent } from "../../context/SiteContentContext";
-import { companyProfileHref } from "../../data/companyProfile";
+import { phone } from "../../data/companyProfile";
+import { properties } from "../../data/properties";
 
-const fallbackFooterGroups = [
+const defaultFooterGroups: { id: string; title: string; items: { label: string; href: string; accent?: boolean }[] }[] = [
   {
     id: "explore",
     title: "Explore",
@@ -21,9 +22,7 @@ const fallbackFooterGroups = [
     id: "properties",
     title: "Our Properties",
     items: [
-      { label: "Ownage Court", href: "/project" },
-      { label: "Ownage Estate", href: "/project" },
-      { label: "Ownage Residences", href: "/project" },
+      ...properties.map(({ title }) => ({ label: title, href: "/project" })),
       { label: "View All Projects", href: "/project", accent: true },
     ],
   },
@@ -31,9 +30,8 @@ const fallbackFooterGroups = [
     id: "contact",
     title: "Contact Us",
     items: [
-      { label: "12 Freedom Way, Ajibode, UI Ibadan", href: "https://maps.google.com/?q=12+Freedom+Way+Ajibode+UI+Ibadan" },
-      { label: "+234 801 234 5678", href: "tel:+2348012345678" },
-      { label: "hello@ownagegroup.com", href: "mailto:hello@ownagegroup.com" },
+      { label: phone, href: `tel:${phone}` },
+      { label: "Contact Us", href: "/contact" },
     ],
   },
 ];
@@ -41,17 +39,13 @@ const fallbackFooterGroups = [
 const Footer = () => {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const { settings } = useSiteContent();
-  const footerGroups = settings?.footerGroups?.length
-    ? settings.footerGroups.map((group, index) => ({
-        id: group._key || String(index),
-        title: group.title || "Links",
-        items: group.links || [],
-      }))
-    : fallbackFooterGroups;
-  const profileGroup =
-    footerGroups.find((group) => group.items.some((item) => item.href === "/about")) ??
-    footerGroups.find((group) => group.title === "Explore") ??
-    footerGroups[0];
+  const explore = settings?.footerGroups?.find((group) =>
+    group.links?.some((item) => item.href === "/about"),
+  );
+  const groups = [
+    explore ? { ...defaultFooterGroups[0], title: explore.title || "Explore", items: explore.links ?? [] } : defaultFooterGroups[0],
+    ...defaultFooterGroups.slice(1),
+  ];
   const logo = settings?.logo?.url || "/logo.svg";
   const socialHref = (label: string) =>
     settings?.socialLinks?.find((item) => item.label.toLowerCase() === label.toLowerCase())?.href || "#";
@@ -66,16 +60,8 @@ const Footer = () => {
           </p>
         </div>
 
-        {footerGroups.map((group) => {
+        {groups.map((group) => {
           const isOpen = openGroup === group.id;
-          const items = [...group.items];
-          if (group === profileGroup && !items.some((item) => item.href === companyProfileHref)) {
-            const aboutIndex = items.findIndex((item) => item.href === "/about");
-            items.splice(aboutIndex < 0 ? items.length : aboutIndex + 1, 0, {
-              label: "Company Profile (PDF)",
-              href: companyProfileHref,
-            });
-          }
           return (
             <div key={group.id} className="border-b border-[#B388BE66] lg:border-0">
               <button
@@ -96,14 +82,14 @@ const Footer = () => {
                 <div className="overflow-hidden">
                   <h2 className="lexend hidden font-semibold text-purple-20 lg:block">{group.title}</h2>
                   <ul className="space-y-3 pb-5 lg:mt-4 lg:space-y-4 lg:pb-0">
-                    {items.map((item) => (
+                    {group.items.map((item) => (
                       <li key={item.label}>
-                        {item.href.startsWith("/") && item.href !== companyProfileHref ? (
+                        {item.href.startsWith("/") ? (
                           <Link to={item.href} className={`text-[14px] leading-6 transition-colors hover:text-purple-20 lg:text-[16px] ${item.accent ? "font-semibold text-purple-20 underline underline-offset-4" : "text-[#282828]"}`}>
                             {item.label}
                           </Link>
                         ) : (
-                          <a href={item.href} download={item.href === companyProfileHref} className={`text-[14px] leading-6 transition-colors hover:text-purple-20 lg:text-[16px] ${item.accent ? "font-semibold text-purple-20 underline underline-offset-4" : "text-[#282828]"}`}>
+                          <a href={item.href} className={`text-[14px] leading-6 transition-colors hover:text-purple-20 lg:text-[16px] ${item.accent ? "font-semibold text-purple-20 underline underline-offset-4" : "text-[#282828]"}`}>
                             {item.label}
                           </a>
                         )}

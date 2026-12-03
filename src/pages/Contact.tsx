@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Footer from "../components/defaults/Footer";
@@ -10,6 +11,7 @@ const Contact = () => {
   const [formMessage, setFormMessage] = useState("");
   const page = useCmsPage("contact");
   const intro = findCmsSection(page, "intro");
+  const [searchParams] = useSearchParams();
   const interestOptions = findCmsSection(page, "interestOptions")?.items;
   const budgetOptions = findCmsSection(page, "budgetOptions")?.items;
   const { settings } = useSiteContent();
@@ -56,37 +58,17 @@ const Contact = () => {
             </p>
           </div>
           <div className="space-y-3">
-            <h2 className="lexend text-[22px] font-semibold lg:text-[28px]">Email</h2>
-            <a
-              className="block break-all text-[16px] hover:text-purple-20 sm:text-[18px] lg:text-[20px]"
-              href={`mailto:${settings?.contactEmail || "ownagegroup@gmail.com"}`}
-            >
-              {settings?.contactEmail || "ownagegroup@gmail.com"}
+            <h2 className="lexend text-[22px] font-semibold lg:text-[28px]">Phone</h2>
+            <a href={`tel:${settings?.contactPhone}`} className="underline underline-offset-4 hover:text-purple-20">
+              {settings?.contactPhone}
             </a>
           </div>
           <div className="space-y-3">
-            <h2 className="lexend text-[22px] font-semibold lg:text-[28px]">
-              Socials
-            </h2>
+            <h2 className="lexend text-[22px] font-semibold lg:text-[28px]">Socials</h2>
             <div className="flex flex-wrap gap-x-6 gap-y-3 text-[16px] sm:text-[18px] lg:flex-col lg:text-[20px]">
-              <a
-                href={settings?.socialLinks?.find((item) => item.label === "Instagram")?.href || "#"}
-                className="underline underline-offset-4 hover:text-purple-20"
-              >
-                Instagram
-              </a>
-              <a
-                href={settings?.socialLinks?.find((item) => item.label === "X" || item.label === "Twitter")?.href || "#"}
-                className="underline underline-offset-4 hover:text-purple-20"
-              >
-                Twitter
-              </a>
-              <a
-                href={settings?.socialLinks?.find((item) => item.label === "Facebook")?.href || "#"}
-                className="underline underline-offset-4 hover:text-purple-20"
-              >
-                Facebook
-              </a>
+              {settings?.socialLinks?.map(({ label, href }) => (
+                <a key={label} href={href} className="underline underline-offset-4 hover:text-purple-20">{label}</a>
+              ))}
             </div>
           </div>
         </div>
@@ -132,7 +114,7 @@ const Contact = () => {
               id="interest"
               name="interest"
               required
-              defaultValue=""
+              defaultValue={interestOptions?.find((option) => option.value === searchParams.get("estate"))?.value ?? ""}
               className="w-full rounded-lg bg-[#F7F7F7] px-4 py-3 outline-none transition-shadow focus:ring-2 focus:ring-purple-20"
             >
               <option value="" disabled>

@@ -2,8 +2,9 @@ import { useCallback, useState } from "react";
 import TopNav from "../components/defaults/TopNav";
 import Footer from "../components/defaults/Footer";
 import { LocationIcon } from "../components/icons";
-import PropertyModal, { type PropertyDetails } from "../components/projects/PropertyModal";
-import { findCmsSection, useCmsPage } from "../context/SiteContentContext";
+import PropertyModal from "../components/projects/PropertyModal";
+import { properties, type PropertyDetails } from "../data/properties";
+import { useCmsPage } from "../context/SiteContentContext";
 import ImageReveal from "../components/defaults/ImageReveal";
 import MotionIn from "../components/defaults/MotionIn";
 import { motion, useReducedMotion } from "framer-motion";
@@ -13,78 +14,7 @@ const Project = () => {
   const prefersReducedMotion = useReducedMotion();
   const closeModal = useCallback(() => setSelectedProperty(null), []);
 
-  const fallbackProperties: PropertyDetails[] = [
-    {
-      id: 1,
-      img: "/project-dummy.png",
-      category: "Real Estate",
-      title: "Ownage Court",
-      desc: "Premium residential plots, designed for modern living and lasting value",
-      location: "Moniya, Ibadan",
-      price: "₦8,500,000",
-      plotSize: "500 sqm",
-      status: "Available",
-      overview: "Ownage Court is a thoughtfully planned residential community designed for buyers seeking secure ownership, practical infrastructure, and strong long-term value in a growing location.",
-      features: ["Verified documentation", "Accessible road network", "Planned drainage", "Perimeter security", "Flexible payment plan", "Residential zoning"],
-    },
-    {
-      id: 2,
-      img: "/project-dummy.png",
-      category: "Real Estate",
-      title: "Ownage Court",
-      desc: "Premium residential plots, designed for modern living and lasting value",
-      location: "Moniya, Ibadan",
-      price: "₦12,000,000",
-      plotSize: "600 sqm",
-      status: "Selling fast",
-      overview: "This serviced plot option offers additional space for a generous family residence, with access to the same planned community infrastructure and professional documentation process.",
-      features: ["Corner-piece options", "Survey documentation", "Estate road access", "Drainage provision", "Community planning", "Development support"],
-    },
-    {
-      id: 3,
-      img: "/project-dummy.png",
-      category: "Real Estate",
-      title: "Ownage Court",
-      desc: "Premium residential plots, designed for modern living and lasting value",
-      location: "Moniya, Ibadan",
-      price: "₦18,500,000",
-      plotSize: "450 sqm",
-      status: "Available",
-      overview: "A premium property opportunity for homeowners and investors who value convenient access, a defined development plan, and a neighbourhood positioned for future growth.",
-      features: ["Strategic location", "Secure estate layout", "Power provision", "Green spaces", "Flexible milestones", "Investment potential"],
-    },
-    {
-      id: 4,
-      img: "/project-dummy.png",
-      category: "Real Estate",
-      title: "Ownage Court",
-      desc: "Premium residential plots, designed for modern living and lasting value",
-      location: "Moniya, Ibadan",
-      price: "₦25,000,000",
-      plotSize: "750 sqm",
-      status: "Limited units",
-      overview: "Our largest current plot option provides the freedom to create a spacious private residence while benefiting from the structure and shared amenities of a managed estate.",
-      features: ["Generous plot size", "Premium positioning", "Gated community", "Wide internal roads", "Clear title process", "Dedicated support"],
-    },
-  ];
   const page = useCmsPage("projects");
-  const propertySection = findCmsSection(page, "properties");
-  const properties: PropertyDetails[] = propertySection?.items?.length
-    ? propertySection.items.map((item, index) => ({
-        id: item._key || index,
-        img: item.image?.url || "/project-dummy.png",
-        category: item.label || "Real Estate",
-        title: item.title || "Property",
-        desc: item.subtitle || "",
-        location: item.location || "",
-        price: item.price || "Contact us",
-        plotSize: item.value || "",
-        status: item.status || "Available",
-        overview: item.text || "",
-        features: item.details || [],
-        options: item.options?.map((option) => ({ plotSize: option.label || "", price: option.value || "" })),
-      }))
-    : fallbackProperties;
   return (
     <div className="min-h-screen bg-white">
       <header className="flex justify-center px-4 py-6">
@@ -155,7 +85,7 @@ const Project = () => {
       <div className="lg:mt-20 mt-10">
         <Footer />
       </div>
-      <PropertyModal property={selectedProperty} onClose={closeModal} />
+      {selectedProperty && <PropertyModal key={selectedProperty.id} property={selectedProperty} onClose={closeModal} />}
     </div>
   );
 };

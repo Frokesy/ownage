@@ -5,74 +5,21 @@ import { findCmsSection, useCmsPage } from "../../context/SiteContentContext";
 import ImageReveal from "../defaults/ImageReveal";
 import MotionIn from "../defaults/MotionIn";
 import { motion, useReducedMotion } from "framer-motion";
-
-const fallbackServices: Array<{
-  name: string;
-  type: string;
-  location: string;
-  image: string;
-  href: string;
-  alt?: string;
-}> = [
-  {
-    name: "Ownage Court",
-    type: "Premium residential plots",
-    location: "Lagos, Nigeria",
-    image: "/court.jpg",
-    href: "/project",
-  },
-  {
-    name: "Ownage Residence",
-    type: "Contemporary family homes",
-    location: "Lekki, Lagos",
-    image: "/residence.jpg",
-    href: "/project",
-  },
-  {
-    name: "The Ownage Estate",
-    type: "Secure serviced plots",
-    location: "Epe, Lagos",
-    image: "/estate.jpg",
-    href: "/project",
-  },
-  {
-    name: "Court Gardens",
-    type: "Thoughtfully planned community",
-    location: "Ibeju-Lekki, Lagos",
-    image: "/court.jpg",
-    href: "/project",
-  },
-  {
-    name: "Residence Two",
-    type: "Modern urban residences",
-    location: "Ajah, Lagos",
-    image: "/residence.jpg",
-    href: "/project",
-  },
-  {
-    name: "Estate Park",
-    type: "Land built for lasting value",
-    location: "Lagos, Nigeria",
-    image: "/estate.jpg",
-    href: "/project",
-  },
-];
+import { properties } from "../../data/properties";
 
 const Services = () => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const section = findCmsSection(useCmsPage("home"), "services");
   const prefersReducedMotion = useReducedMotion();
   const listingHref = section?.buttonHref || "/project";
-  const services = section?.items?.length
-    ? section.items.map((item) => ({
-        name: item.title || "Property",
-        type: item.subtitle || "",
-        location: item.location || "",
-        image: item.image?.url || "/court.jpg",
-        href: item.href || listingHref,
-        alt: item.image?.alt,
-      }))
-    : fallbackServices;
+  const services = properties.map(({ title, desc, location, img }) => ({
+    name: title,
+    type: desc,
+    location,
+    image: img,
+    href: listingHref,
+    alt: "",
+  }));
 
   const scrollCards = (direction: -1 | 1) => {
     const container = scrollContainerRef.current;

@@ -10,7 +10,6 @@ import { findCmsSection, useCmsPage } from "../context/SiteContentContext";
 import ImageReveal from "../components/defaults/ImageReveal";
 import MotionIn from "../components/defaults/MotionIn";
 import { motion, useReducedMotion } from "framer-motion";
-import { companyProfileHref } from "../data/companyProfile";
 
 const AboutUs = () => {
   const prefersReducedMotion = useReducedMotion();
@@ -18,71 +17,13 @@ const AboutUs = () => {
   const intro = findCmsSection(page, "intro");
   const principles = findCmsSection(page, "principles");
   const story = findCmsSection(page, "story");
-  const leadership = findCmsSection(page, "leadership");
   const principleIcons = [<MissionIcon />, <VisionIcon />, <ExpertiseIcon />, <ValuesIcon />];
-  const fallbackItems = [
-    {
-      id: 1,
-      icon: <MissionIcon />,
-      title: "Our Mission",
-      subtext:
-        "Our mission is to develop exceptional real estate opportunities that combine thoughtful planning, quality, and lasting value. We are committed to creating spaces that meet real needs, serve communities, and give our clients confidence in what they choose to own.",
-    },
-    {
-      id: 2,
-      icon: <VisionIcon />,
-      title: "Our Vision",
-      subtext:
-        "We envision a future where real estate goes beyond buildings and becomes a foundation for better living, stronger communities, and meaningful growth. Ownage Group aims to become a trusted name in property development, creating places that remain valuable for generations to come.",
-    },
-    {
-      id: 3,
-      icon: <ExpertiseIcon />,
-      title: "Our Expertise",
-      subtext:
-        "Our strength lies in how we approach every development. We bring together market insight, strategic planning, thoughtful design, and a deep understanding of what makes a property truly valuable. From identifying the right opportunities to delivering quality developments, we focus on the details that turn a property into something worth owning.",
-    },
-    {
-      id: 4,
-      icon: <ValuesIcon />,
-      title: "Our Values",
-      subtext:
-        "We believe great real estate begins with strong principles. Integrity guides our decisions, excellence shapes our work, and people remain at the heart of everything we create. We are committed to being transparent, delivering on our promises, and building relationships that stand the test of time.",
-    },
-  ];
-
-  const fallbackPeople = [
-    {
-      id: 1,
-      avatar: "/about/tunde.png",
-      name: "Tunde Adeyemo",
-      role: "Chief Executive Officer",
-    },
-    {
-      id: 2,
-      avatar: "/about/funmi.png",
-      name: "Funmi Akinola",
-      role: "Chief Operating Officer",
-    },
-    {
-      id: 3,
-      avatar: "/about/kunle.png",
-      name: "Kunle Babatunde",
-      role: "Head of Department",
-    },
-    {
-      id: 4,
-      avatar: "/about/joy.png",
-      name: "Joy Adams",
-      role: "People Operations Lead",
-    },
-  ];
-  const items = principles?.items?.length
-    ? principles.items.map((item, index) => ({ id: item._key || index, icon: principleIcons[index % principleIcons.length], title: item.title || "", subtext: item.text || "" }))
-    : fallbackItems;
-  const people = leadership?.items?.length
-    ? leadership.items.map((item, index) => ({ id: item._key || index, avatar: item.image?.url || "/about/tunde.png", name: item.title || "Team member", role: item.subtitle || "" }))
-    : fallbackPeople;
+  const items = (principles?.items ?? []).map((item, index) => ({
+    id: item._key || index,
+    icon: principleIcons[index % principleIcons.length],
+    title: item.title,
+    subtext: item.text,
+  }));
   const introImages = intro?.images || [];
   const storyImages = story?.images || [];
   return (
@@ -147,18 +88,11 @@ const AboutUs = () => {
                 {intro?.body?.[2] || "From our humble beginnings to the growing communities we've built today, our journey is driven by a simple belief: everyone deserves a place they are proud to call their own."}
               </p>
             </MotionIn>
-            <a
-              href={companyProfileHref}
-              download
-              className="inline-block font-semibold text-purple-20 underline underline-offset-4"
-            >
-              Download company profile (PDF)
-            </a>
           </div>
         </section>
 
         <section
-          aria-label="Our mission, vision, expertise and values"
+          aria-label="Our core values"
           className="scrollbar-hide mx-auto my-14 flex w-[90%] max-w-7xl snap-x snap-mandatory items-stretch gap-5 overflow-x-auto pb-5 sm:my-16 lg:my-20 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:pb-0"
         >
           {items.map((item, index) => (
@@ -222,41 +156,6 @@ const AboutUs = () => {
           </div>
         </section>
 
-        <section className="mx-auto my-14 w-[90%] max-w-7xl lg:my-20">
-          <MotionIn effect="zoom">
-            <h2 className="lexend text-[28px] font-semibold text-purple-20 sm:text-[32px] lg:text-[36px]">
-              {leadership?.title || "The leaders behind the vision"}
-            </h2>
-          </MotionIn>
-          <MotionIn effect="up" delay={0.1}>
-            <p className="my-3 text-[16px] leading-7 lg:text-[20px]">
-              {leadership?.subtitle || "Our leadership team brings experience, passion, and purpose."}
-            </p>
-          </MotionIn>
-          <div className="scrollbar-hide mt-7 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-6 lg:grid lg:grid-cols-4 lg:gap-7 lg:overflow-visible lg:pb-0">
-            {people.map((person, index) => (
-              <motion.article
-                key={person.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: index % 2 === 0 ? 30 : -20, scale: 0.96 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                whileHover={prefersReducedMotion ? undefined : { y: -5, scale: 1.01 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.65, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] as const }}
-                className="w-[78vw] max-w-[300px] shrink-0 snap-start rounded-xl bg-white p-3 shadow-lg transition-shadow duration-300 hover:shadow-2xl sm:w-[280px] lg:w-auto lg:max-w-none"
-              >
-                <img
-                  src={person.avatar}
-                  alt={person.name}
-                  className="aspect-[4/5] w-full rounded-lg object-cover"
-                />
-                <h2 className="lexend text-[20px] mt-4 mb-2 text-purple-20 font-semibold">
-                  {person.name}
-                </h2>
-                <p className="text-[14px]">{person.role}</p>
-              </motion.article>
-            ))}
-          </div>
-        </section>
       </main>
 
       <div className="lg:mt-20 mt-10">
