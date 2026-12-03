@@ -17,6 +17,8 @@ const Blog = () => {
     ? activeId
     : featuredPosts[0]?.id;
 
+  if (!featuredPosts.length) return null;
+
   return (
     <section className="mx-auto w-[90%] max-w-7xl py-14 lg:py-24">
       <div className="flex items-center justify-center">

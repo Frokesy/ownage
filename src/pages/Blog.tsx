@@ -89,8 +89,11 @@ const SiteBlog = () => {
         </MotionIn>
 
         <p className="text-sm text-[#606060]" aria-live="polite">
-          {isLoading ? "Refreshing articles…" : `Showing ${visibleItems.length}`}{" "}
-          {visibleItems.length === 1 ? "article" : "articles"}
+          {isLoading
+            ? "Loading articles…"
+            : visibleItems.length
+              ? `Showing ${visibleItems.length} ${visibleItems.length === 1 ? "article" : "articles"}`
+              : "No articles to show yet."}
         </p>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">

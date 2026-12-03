@@ -1,21 +1,18 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { blogPosts as fallbackPosts } from "../data/blog";
 import type { BlogPost } from "../data/blog";
 import { fetchBlogPosts, isSanityConfigured } from "../lib/sanity";
 
 type BlogContextValue = {
   posts: BlogPost[];
   isLoading: boolean;
-  isUsingFallback: boolean;
 };
 
 const BlogContext = createContext<BlogContextValue | undefined>(undefined);
 
 export const BlogProvider = ({ children }: { children: ReactNode }) => {
-  const [posts, setPosts] = useState(fallbackPosts);
+  const [posts, setPosts] = useState<BlogPost[]>([]);
   const [isLoading, setIsLoading] = useState(isSanityConfigured);
-  const [isUsingFallback, setIsUsingFallback] = useState(!isSanityConfigured);
 
   useEffect(() => {
     if (!isSanityConfigured) return;
@@ -25,16 +22,10 @@ export const BlogProvider = ({ children }: { children: ReactNode }) => {
     fetchBlogPosts()
       .then((cmsPosts) => {
         if (!active) return;
-        if (cmsPosts.length > 0) {
-          setPosts(cmsPosts);
-          setIsUsingFallback(false);
-        } else {
-          setIsUsingFallback(true);
-        }
+        setPosts(cmsPosts);
       })
       .catch((error) => {
-        console.error("Could not load Sanity blog posts; using local posts.", error);
-        if (active) setIsUsingFallback(true);
+        console.error("Could not load Sanity blog posts.", error);
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -46,8 +37,8 @@ export const BlogProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const value = useMemo(
-    () => ({ posts, isLoading, isUsingFallback }),
-    [posts, isLoading, isUsingFallback],
+    () => ({ posts, isLoading }),
+    [posts, isLoading],
   );
 
   return <BlogContext.Provider value={value}>{children}</BlogContext.Provider>;
